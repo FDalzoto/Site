@@ -1,0 +1,346 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#153f32">
+
+    <title>Meu carrinho | Campos Gerais</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        :root {
+            --brand: #153f32;
+            --brand-hover: #205a45;
+            --cream: #f5f1e8;
+            --sage: #e5ede1;
+            --accent: #c5a46d;
+            --text: #24382d;
+            --muted: #5d7166;
+            --border: #dfe7db;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #fafaf6;
+            color: var(--text);
+            font-family: "DM Sans", sans-serif;
+        }
+
+        h1, h2, h3, .brand-text strong {
+            font-family: "Fraunces", serif;
+        }
+
+        .cart-page {
+            max-width: 1100px;
+            margin: auto;
+            padding: 65px 22px 90px;
+        }
+
+        .cart-heading {
+            margin-bottom: 35px;
+        }
+
+        .cart-heading h1 {
+            margin: 12px 0;
+            color: var(--brand);
+            font-size: clamp(35px, 5vw, 48px);
+        }
+
+        .cart-heading p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .cart-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 330px;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .cart-items {
+            display: grid;
+            gap: 15px;
+        }
+
+        .cart-item {
+            display: grid;
+            grid-template-columns: 105px minmax(0, 1fr) auto;
+            gap: 18px;
+            align-items: center;
+            padding: 18px;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: white;
+        }
+
+        .cart-item img {
+            width: 105px;
+            height: 105px;
+            border-radius: 12px;
+            object-fit: cover;
+            background: var(--sage);
+        }
+
+        .cart-item h3 {
+            margin: 0 0 7px;
+            color: var(--brand);
+            font-size: 19px;
+        }
+
+        .cart-item-category {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .cart-item-price {
+            margin-top: 9px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .quantity-control button {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--sage);
+            color: var(--brand);
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .quantity-control button:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        .quantity-value {
+            min-width: 18px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .remove-item {
+            margin-top: 10px;
+            padding: 5px 0;
+            border: 0;
+            background: transparent;
+            color: #a33b32;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .item-subtotal {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .item-subtotal small {
+            display: block;
+            margin-bottom: 6px;
+            color: var(--muted);
+        }
+
+        .item-subtotal strong {
+            color: var(--brand);
+        }
+
+        .cart-summary-box {
+            position: sticky;
+            top: 25px;
+            padding: 25px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: white;
+        }
+
+        .cart-summary-box h2 {
+            margin: 0 0 22px;
+            color: var(--brand);
+            font-size: 25px;
+        }
+
+        .summary-line {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin: 15px 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+            color: var(--brand);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .cart-summary-box .button {
+            display: flex;
+            width: 100%;
+            min-height: 48px;
+            align-items: center;
+            justify-content: center;
+            margin-top: 15px;
+            padding: 13px;
+            border: 0;
+            border-radius: 11px;
+            background: var(--brand);
+            color: white;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cart-summary-box .button:hover {
+            background: var(--brand-hover);
+        }
+
+        .cart-summary-box .button-secondary {
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--brand);
+        }
+
+        .cart-summary-box .button-secondary:hover {
+            background: var(--sage);
+        }
+
+        .empty-cart {
+            padding: 55px 25px;
+            border: 1px dashed #cbd9c8;
+            border-radius: 18px;
+            background: white;
+            text-align: center;
+        }
+
+        .empty-cart h2 {
+            color: var(--brand);
+        }
+
+        .empty-cart p {
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        .empty-cart a {
+            display: inline-flex;
+            margin-top: 15px;
+            padding: 13px 20px;
+            border-radius: 10px;
+            background: var(--brand);
+            color: white;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .cart-notice {
+            margin-top: 18px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 800px) {
+            .cart-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-summary-box {
+                position: static;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .cart-page {
+                padding: 45px 15px 65px;
+            }
+
+            .cart-item {
+                grid-template-columns: 78px minmax(0, 1fr);
+                gap: 12px;
+                padding: 13px;
+            }
+
+            .cart-item img {
+                width: 78px;
+                height: 78px;
+            }
+
+            .item-subtotal {
+                grid-column: 2;
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="site-header">
+        <div class="container nav">
+            <a class="brand" href="index.html">
+                <div class="brand-mark">CG</div>
+                <div class="brand-text">
+                    <strong>Campos Gerais</strong>
+                    <span>Pet Shop e Clínica Veterinária</span>
+                </div>
+            </a>
+
+            <nav aria-label="Navegação principal">
+                <a href="index.html">Início</a>
+                <a href="produtos.html">Produtos</a>
+                <a href="carrinho.html" aria-current="page">Carrinho</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="cart-page">
+
+        <div class="cart-heading">
+            <span class="eyebrow">Campos Gerais</span>
+            <h1>Meu carrinho</h1>
+            <p>Confira os produtos escolhidos para o seu pet.</p>
+        </div>
+
+        <div id="cart-content">
+            <p>Carregando seu carrinho...</p>
+        </div>
+
+    </main>
+
+    <script src="carrinho.js"></script>
+
+</body>
+</html>
