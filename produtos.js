@@ -1,5 +1,6 @@
 
 const WHATSAPP_NUMBER = "5542984410430";
+const CART_STORAGE_KEY = "campos_gerais_carrinho_v1";
 
 const productGrid = document.getElementById("product-grid");
 const searchInput = document.getElementById("product-search");
@@ -9,12 +10,54 @@ const cartCount = document.getElementById("cart-count");
 const clearCartButton = document.getElementById("clear-cart");
 const sendOrderButton = document.getElementById("send-order");
 
-const cart = new Map();
+// Recupera o carrinho salvo no navegador.
+function loadSavedCart() {
+    try {
+        const savedCart = localStorage.getItem(CART_STORAGE_KEY);
+
+        if (!savedCart) {
+            return new Map();
+        }
+
+        const parsedCart = JSON.parse(savedCart);
+
+        if (!Array.isArray(parsedCart)) {
+            return new Map();
+        }
+
+        const validEntries = parsedCart.filter(([id, quantity]) =>
+            Number.isSafeInteger(id) &&
+            id > 0 &&
+            Number.isSafeInteger(quantity) &&
+            quantity > 0
+        );
+
+        return new Map(validEntries);
+
+    } catch (error) {
+        console.error("Erro ao recuperar carrinho:", error);
+        return new Map();
+    }
+}
+
+const cart = loadSavedCart();
 
 let products = [];
 let selectedCategory = "Todos";
 let carregando = true;
 let erroCarregamento = false;
+
+// Salva o carrinho no navegador.
+function saveCart() {
+    try {
+        localStorage.setItem(
+            CART_STORAGE_KEY,
+            JSON.stringify([...cart.entries()])
+        );
+    } catch (error) {
+        console.error("Erro ao salvar carrinho:", error);
+    }
+}
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -230,18 +273,34 @@ async function loadProducts() {
             image: product.imagem || ""
         }));
 
-        const validIds = new Set(products.map(product => product.id));
+        // Remove produtos inexistentes ou indisponíveis
+        // e ajusta quantidades caso o estoque tenha diminuído.
+        for (const [id, quantity] of cart.entries()) {
+            const product = products.find(item => item.id === id);
 
-        for (const id of cart.keys()) {
-            if (!validIds.has(id)) {
+            if (
+                !product ||
+                !Number.isFinite(product.stock) ||
+                product.stock <= 0
+            ) {
                 cart.delete(id);
+                continue;
+            }
+
+            if (quantity > product.stock) {
+                cart.set(id, product.stock);
             }
         }
 
+        // Salva a seleção atualizada.
+        saveCart();
+
         renderCategories();
+
     } catch (error) {
         console.error("Erro ao carregar produtos:", error);
         erroCarregamento = true;
+
     } finally {
         carregando = false;
         renderProducts();
@@ -267,6 +326,8 @@ productGrid.addEventListener("click", event => {
 
         if (quantity < product.stock) {
             cart.set(id, quantity + 1);
+
+            saveCart();
             renderProducts();
         }
     }
@@ -281,6 +342,7 @@ productGrid.addEventListener("click", event => {
             cart.set(id, quantity - 1);
         }
 
+        saveCart();
         renderProducts();
     }
 });
@@ -308,6 +370,8 @@ categoryFilters.addEventListener("click", event => {
 
 clearCartButton.addEventListener("click", () => {
     cart.clear();
+
+    saveCart();
     renderProducts();
 });
 
